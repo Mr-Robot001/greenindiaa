@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Welcome to Green India</title>
+   <link rel="stylesheet" href="./style.css">
+   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css">
+   <link rel="icon" type="image/png" href="./img/plant-white-round2.png">
+   <!-- contributor styles moved to style.css -->
+</head>
+<body>
+   <!-- Use the shared intro-overlay styles (hidden by default to avoid flash) -->
+   <div id="introOverlay" class="intro-overlay hidden">
+      <div class="intro-content">
+         <div class="intro-logo">
+            <img src="./img/plant-white-round2.png" alt="Green India Logo">
+         </div>
+         <h1 class="intro-title">
+            <span style="color: #a5d6a7;">Green</span> India
+         </h1>
+         <p class="intro-subtitle">Take a stand for the love of green</p>
+         <p class="intro-tagline">Creating a greener world for present and future generations</p>
+
+         <div class="timer-container">
+            <div class="progress-bar">
+               <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="timer-circle" id="timerCircle"><span id="timerCount">10</span></div>
+            <p class="timer-text">Redirecting in <span id="timerText">10</span> seconds...</p>
+         </div>
+
+         <button class="skip-button" id="skipButton"><i class="fas fa-forward"></i> Skip</button>
+
+         <!-- Contributor card: update the values below or provide your photo/name to me and I can patch them -->
+         <div class="contributor-card" id="contributorCard" aria-hidden="false">
+            <div class="contributor-meta">
+               <!-- Replace `contribAvatar` src with your photo path -->
+               <img src="./img/plant-white-round2.png" alt="Creator photo" id="contribAvatar">
+               <div class="contrib-details">
+                  <!-- Replace your display name here -->
+                  <h4 id="contribName">Your Name</h4>
+                  <!-- Replace your role/title here -->
+                  <p id="contribRole">Developer & Designer — Creator of this site</p>
+               </div>
+            </div>
+            <div class="contrib-list" id="contribList" style="display:none;">
+               <p style="margin:8px 0 6px 0;">Contributions:</p>
+               <ul id="contribBullets" style="margin:0 0 0 18px; padding:0;">
+                  <li>Built the landing pages and responsive layout</li>
+                  <li>Implemented the interactive intro and localStorage logic</li>
+                  <li>Added plant counter and accessibility improvements</li>
+               </ul>
+            </div>
+            <button class="about-toggle" id="aboutToggle">Show my contributions</button>
+         </div>
+      </div>
+   </div>
+
+   <script>
+      (function(){
+         var KEY = 'greenindia_intro_shown_v1';
+         var intro = document.getElementById('introOverlay');
+         var skip = document.getElementById('skipButton');
+         var timerCount = document.getElementById('timerCount');
+         var timerText = document.getElementById('timerText');
+         var progressFill = document.getElementById('progressFill');
+         var aboutToggle = document.getElementById('aboutToggle');
+         var contribList = document.getElementById('contribList');
+         var timeLeft = 10;
+         var interval = null;
+
+         function showIntro(){
+            intro.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+         }
+
+         function hideIntroAndRedirect(){
+            intro.classList.add('hidden');
+            localStorage.setItem(KEY, 'true');
+            document.body.style.overflow = '';
+            setTimeout(function(){ window.location.href = 'index.html'; }, 400);
+         }
+
+         // Toggle about details
+         aboutToggle.addEventListener('click', function(){
+            var showing = contribList.style.display !== 'none';
+            contribList.style.display = showing ? 'none' : 'block';
+            aboutToggle.textContent = showing ? 'Show my contributions' : 'Hide contributions';
+         });
+
+         skip.addEventListener('click', function(){
+            hideIntroAndRedirect();
+         });
+
+         function updateTimer(){
+            timerCount.textContent = timeLeft;
+            timerText.textContent = timeLeft;
+            progressFill.style.width = ((10 - timeLeft) / 10 * 100) + '%';
+            if (timeLeft <= 0){
+               clearInterval(interval);
+               hideIntroAndRedirect();
+            } else { timeLeft--; }
+         }
+
+         // Decide whether to show the intro (avoid flash by keeping it hidden by default)
+         var seen = localStorage.getItem(KEY) === 'true';
+         var path = window.location.pathname || '';
+         var file = path.substring(path.lastIndexOf('/') + 1).toLowerCase();
+
+         if (seen) {
+            // If user opened the dedicated `intro.html` page directly, show the intro
+            // so they can preview it again. For all other pages, redirect to `index.html`.
+            if (file === 'intro.html' || file === '') {
+               setTimeout(function(){ showIntro(); interval = setInterval(updateTimer, 1000); }, 80);
+            } else {
+               window.location.href = 'index.html';
+            }
+         } else {
+            // show intro and start timer
+            setTimeout(function(){ showIntro(); interval = setInterval(updateTimer, 1000); }, 80);
+         }
+      })();
+   </script>
+</body>
+</html>
+
